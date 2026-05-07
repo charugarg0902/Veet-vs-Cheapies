@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRC Competitive Sentiment — Veet vs Cheapies India 2025–26</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  :root {
+    --navy:#0F1B35;--navy2:#1A2D52;--veet:#7C5CBF;--veet-lt:#EEF0FF;
+    --vijohn:#E53935;--vijohn-lt:#FFEBEE;--fem:#F57C00;--fem-lt:#FFF3E0;
+    --ikin:#2E7D32;--ikin-lt:#E8F5E9;--cosmo:#AD1457;--cosmo-lt:#FCE4EC;
+    --elois:#00838F;--elois-lt:#E0F7FA;--roots:#558B2F;--roots-lt:#F1F8E9;
+    --cheap:#E53935;--pos:#22A699;--pos-lt:#D0F0EB;--neu:#F5A623;--neu-lt:#FEF0D5;
+    --neg:#D64045;--neg-lt:#FAE0E1;--bg:#F1F3F8;--card:#FFFFFF;
+    --txt:#0F1B35;--txt2:#506080;--border:#E0E6EF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);}
+  .top-bar{background:var(--navy);padding:0 36px;display:flex;align-items:center;justify-content:space-between;height:64px;border-bottom:3px solid var(--veet);}
+  .top-bar .logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#fff;}
+  .top-bar .logo span{color:#B39DDB;}
+  .top-bar .meta{font-size:11px;color:rgba(255,255,255,0.5);text-align:right;line-height:1.6;}
+  .top-bar .meta strong{color:#fff;}
+  .brand-legend{background:var(--navy2);padding:10px 36px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .bl-item{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;color:#fff;}
+  .bl-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.5);flex-shrink:0;}
+  .bl-div{width:1px;height:24px;background:rgba(255,255,255,0.15);margin:0 4px;}
+  .dashboard{padding:22px 36px;}
+  .section-label{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--txt2);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+  .row{display:flex;gap:14px;margin-bottom:18px;align-items:stretch;}
+  .card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:18px 20px;overflow:hidden;}
+  .card-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px;}
+  .card-sub{font-size:11px;color:var(--txt2);margin-bottom:12px;}
+  .brand-kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:18px;}
+  .bkpi{background:var(--card);border-radius:10px;border:1px solid var(--border);padding:14px;}
+  .bkpi-label{font-size:10px;color:var(--txt2);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+  .bkpi-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;line-height:1;margin-bottom:4px;}
+  .bkpi-sub{font-size:10px;color:var(--txt2);}
+  .stacked-bar{display:flex;height:18px;border-radius:3px;overflow:hidden;margin-top:8px;}
+  .sb-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:600;}
+  .trend{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;}
+  .trend.up{background:var(--pos-lt);color:#0B6B62;}.trend.dn{background:var(--neg-lt);color:#8B1E21;}.trend.fl{background:var(--neu-lt);color:#7A5000;}
+  .q-table{width:100%;border-collapse:collapse;font-size:11px;}
+  .q-table th{padding:8px 10px;background:#F6F8FC;font-weight:600;font-size:10px;color:var(--txt2);border-bottom:1px solid var(--border);text-align:center;}
+  .q-table th:first-child{text-align:left;}
+  .q-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;}
+  .q-table td:first-child{text-align:left;font-weight:600;}
+  .q-table tr:last-child td{border-bottom:none;}
+  .brand-pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;color:#fff;}
+  .net-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+  .net-hi{background:#D5F5E3;color:#0B6B62;}.net-mid{background:#FEF9E7;color:#7A5000;}.net-lo{background:#FDEDEC;color:#8B1E21;}
+  .pbr{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .pbl{font-size:10px;color:var(--txt2);flex-shrink:0;}
+  .pbo{flex:1;height:10px;background:#EEF1F7;border-radius:3px;overflow:hidden;}
+  .pbi{height:100%;border-radius:3px;}
+  .pbp{width:38px;text-align:right;font-weight:700;font-size:10px;}
+  .kw-chips{display:flex;flex-wrap:wrap;gap:5px;}
+  .chip{padding:3px 8px;border-radius:14px;font-size:10px;font-weight:500;}
+  .chip.pos{background:var(--pos-lt);color:#0B6B62;}.chip.neg{background:var(--neg-lt);color:#8B1E21;}
+  .insight-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+  .insight-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+  .insight-title{font-size:11px;font-weight:600;margin-bottom:2px;}
+  .insight-body{font-size:10px;color:var(--txt2);line-height:1.4;}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--txt2);}
+  .legend-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .footer{background:var(--navy);padding:12px 36px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .footer p{font-size:10px;color:rgba(255,255,255,0.35);}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="logo">HRC Category<span> — Competitive Sentiment Intelligence</span></div>
+  <div class="meta">
+    <strong>Veet vs Cheapies · India National · Q2 2025 – Q1 2026 · n=1,135</strong><br>
+    Brands: Veet · Vi-John · Fem · Ikin (Astaberry) · Cosmo Silky · Elois · Pure Roots<br>
+    Hair Removal Cream Only · Senior Leadership · Internal Use
+  </div>
+</div>
+<div class="brand-legend">
+  <div class="bl-item" style="background:var(--veet)"><div class="bl-dot"></div>Veet — Premium · n=600</div>
+  <div class="bl-div"></div>
+  <div class="bl-item" style="background:var(--vijohn)"><div class="bl-dot"></div>Vi-John · n=150</div>
+  <div class="bl-item" style="background:var(--fem)"><div class="bl-dot"></div>Fem · n=130</div>
+  <div class="bl-item" style="background:var(--ikin)"><div class="bl-dot"></div>Ikin (Astaberry) · n=80</div>
+  <div class="bl-item" style="background:var(--cosmo)"><div class="bl-dot"></div>Cosmo Silky · n=70 ⚠</div>
+  <div class="bl-item" style="background:var(--elois)"><div class="bl-dot"></div>Elois · n=55 ⚠</div>
+  <div class="bl-item" style="background:var(--roots)"><div class="bl-dot"></div>Pure Roots · n=50 ⚠⚠</div>
+  <div class="bl-div"></div>
+  <div class="bl-item" style="background:var(--cheap)"><div class="bl-dot"></div>Cheapies Collective · n=535 · Weighted</div>
+</div>
+
+<div class="dashboard">
+
+  <div class="section-label">Individual Brand Sentiment KPIs · Full Period Q2 2025 – Q1 2026</div>
+  <div class="brand-kpi-grid">
+    <div class="bkpi" style="border-top:3px solid var(--veet);">
+      <div class="bkpi-label" style="color:var(--veet);">Veet · Premium</div>
+      <div class="bkpi-val" style="color:var(--veet);">+41.3%</div>
+      <div class="bkpi-sub">Net Sentiment · n=600</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:58.8%;">58.8%</div><div class="sb-seg" style="background:#F5A623;width:23.7%;">23.7%</div><div class="sb-seg" style="background:#D64045;width:17.5%;">17.5%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--vijohn);">
+      <div class="bkpi-label" style="color:var(--vijohn);">Vi-John</div>
+      <div class="bkpi-val" style="color:var(--vijohn);">+30.7%</div>
+      <div class="bkpi-sub">Net Sentiment · n=150</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:51.3%;">51.3%</div><div class="sb-seg" style="background:#F5A623;width:28.0%;">28%</div><div class="sb-seg" style="background:#D64045;width:20.7%;">20.7%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--fem);">
+      <div class="bkpi-label" style="color:var(--fem);">Fem</div>
+      <div class="bkpi-val" style="color:var(--fem);">+23.1%</div>
+      <div class="bkpi-sub">Net Sentiment · n=130</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:47.7%;">47.7%</div><div class="sb-seg" style="background:#F5A623;width:27.7%;">27.7%</div><div class="sb-seg" style="background:#D64045;width:24.6%;">24.6%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--ikin);">
+      <div class="bkpi-label" style="color:var(--ikin);">Ikin (Astaberry)</div>
+      <div class="bkpi-val" style="color:var(--ikin);">+42.5%</div>
+      <div class="bkpi-sub">Net Sentiment · n=80</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:57.5%;">57.5%</div><div class="sb-seg" style="background:#F5A623;width:27.5%;">27.5%</div><div class="sb-seg" style="background:#D64045;width:15.0%;">15%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--cosmo);">
+      <div class="bkpi-label" style="color:var(--cosmo);">Cosmo Silky ⚠</div>
+      <div class="bkpi-val" style="color:var(--cosmo);">+60.0%</div>
+      <div class="bkpi-sub">Net Sentiment · n=70</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:68.6%;">68.6%</div><div class="sb-seg" style="background:#F5A623;width:22.9%;">22.9%</div><div class="sb-seg" style="background:#D64045;width:8.6%;">8.6%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--elois);">
+      <div class="bkpi-label" style="color:var(--elois);">Elois ⚠</div>
+      <div class="bkpi-val" style="color:var(--elois);">+45.5%</div>
+      <div class="bkpi-sub">Net Sentiment · n=55</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:60.0%;">60%</div><div class="sb-seg" style="background:#F5A623;width:25.5%;">25.5%</div><div class="sb-seg" style="background:#D64045;width:14.5%;">14.5%</div></div>
+    </div>
+    <div class="bkpi" style="border-top:3px solid var(--roots);">
+      <div class="bkpi-label" style="color:var(--roots);">Pure Roots ⚠⚠</div>
+      <div class="bkpi-val" style="color:var(--roots);">+12.0%</div>
+      <div class="bkpi-sub">Net Sentiment · n=50</div>
+      <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:42.0%;">42%</div><div class="sb-seg" style="background:#F5A623;width:28.0%;">28%</div><div class="sb-seg" style="background:#D64045;width:30.0%;">30%</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Quarterly Net Sentiment % — All Brands · Individual & Collective</div>
+  <div class="row">
+    <div class="card" style="flex:1.3;">
+      <div class="card-title">Net Sentiment % by Quarter — All Brands</div>
+      <div class="card-sub">Green ≥35% · Amber 20–34% · Red &lt;20%</div>
+      <table class="q-table">
+        <thead><tr><th>Brand</th><th>Category</th><th>Q2 2025</th><th>Q3 2025</th><th>Q4 2025</th><th>Q1 2026</th><th>Overall</th></tr></thead>
+        <tbody>
+          <tr style="background:#F8F5FF;"><td><span class="brand-pill" style="background:var(--veet);">Veet</span></td><td style="color:var(--veet);font-size:10px;">Premium</td><td><span class="net-badge net-hi">+40.0%</span></td><td><span class="net-badge net-hi">+40.0%</span></td><td><span class="net-badge net-hi">+41.3%</span></td><td><span class="net-badge net-hi">+38.6%</span></td><td><span class="net-badge net-hi">+41.3%</span></td></tr>
+          <tr style="background:#FFF8F8;"><td><span class="brand-pill" style="background:var(--vijohn);">Vi-John</span></td><td style="color:var(--vijohn);font-size:10px;">Value</td><td><span class="net-badge net-mid">+21.7%</span></td><td><span class="net-badge net-mid">+30.2%</span></td><td><span class="net-badge net-hi">+36.8%</span></td><td><span class="net-badge net-mid">+33.3%</span></td><td><span class="net-badge net-mid">+30.7%</span></td></tr>
+          <tr><td><span class="brand-pill" style="background:var(--fem);">Fem</span></td><td style="color:var(--fem);font-size:10px;">Value</td><td><span class="net-badge net-lo">+4.8%</span></td><td><span class="net-badge net-mid">+20.0%</span></td><td><span class="net-badge net-mid">+15.6%</span></td><td><span class="net-badge net-mid">+32.3%</span></td><td><span class="net-badge net-mid">+23.1%</span></td></tr>
+          <tr style="background:#F1F8E9;"><td><span class="brand-pill" style="background:var(--ikin);">Ikin (Astaberry)</span></td><td style="color:var(--ikin);font-size:10px;">Value</td><td><span class="net-badge net-hi">+41.7%</span></td><td><span class="net-badge net-hi">+63.6%</span></td><td><span class="net-badge net-mid">+20.0%</span></td><td><span class="net-badge net-hi">+50.0%</span></td><td><span class="net-badge net-hi">+42.5%</span></td></tr>
+          <tr style="background:#FDF2F8;"><td><span class="brand-pill" style="background:var(--cosmo);">Cosmo Silky ⚠</span></td><td style="color:var(--cosmo);font-size:10px;">Value</td><td><span class="net-badge net-mid">+30.0%</span></td><td><span class="net-badge net-hi">+63.2%</span></td><td><span class="net-badge net-hi">+55.6%</span></td><td><span class="net-badge net-hi">+72.2%</span></td><td><span class="net-badge net-hi">+60.0%</span></td></tr>
+          <tr style="background:#E0F7FA;"><td><span class="brand-pill" style="background:var(--elois);">Elois ⚠</span></td><td style="color:var(--elois);font-size:10px;">Value</td><td><span class="net-badge net-mid">+25.0%</span></td><td><span class="net-badge net-hi">+53.3%</span></td><td><span class="net-badge net-hi">+42.9%</span></td><td><span class="net-badge net-hi">+57.1%</span></td><td><span class="net-badge net-hi">+45.5%</span></td></tr>
+          <tr style="background:#F9FBF6;"><td><span class="brand-pill" style="background:var(--roots);">Pure Roots ⚠⚠</span></td><td style="color:var(--roots);font-size:10px;">Value</td><td><span class="net-badge net-mid">+28.6%</span></td><td><span class="net-badge net-lo">-7.7%</span></td><td><span class="net-badge net-mid">+23.1%</span></td><td><span class="net-badge net-lo">0.0%</span></td><td><span class="net-badge net-lo">+12.0%</span></td></tr>
+          <tr style="background:#FFF0F0;border-top:2px solid var(--cheap);"><td><span class="brand-pill" style="background:var(--cheap);">Cheapies Collective</span></td><td style="color:var(--cheap);font-size:10px;">Weighted</td><td><span class="net-badge net-mid">+22.2%</span></td><td><span class="net-badge net-hi">+36.1%</span></td><td><span class="net-badge net-mid">+31.1%</span></td><td><span class="net-badge net-hi">+40.2%</span></td><td><span class="net-badge net-mid">+34.2%</span></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:10px;color:var(--txt2);margin-top:8px;">⚠ n≤70 — directional only. ⚠⚠ n=50 — do not draw firm conclusions.</div>
+    </div>
+    <div class="card" style="flex:1;">
+      <div class="card-title">Net Sentiment % Trend — Key Brands</div>
+      <div class="card-sub">Quarter-on-quarter momentum · Veet vs Cheapies Collective + individual brands</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#7C5CBF;"></span>Veet</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#E53935;"></span>Cheapies Coll.</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#2E7D32;"></span>Ikin</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#F57C00;"></span>Fem</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#AD1457;"></span>Cosmo Silky</span>
+      </div>
+      <div style="position:relative;width:100%;height:270px;">
+        <canvas id="trendChart">Quarterly net sentiment trend</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Cheapies Collective vs Veet · Head-to-Head & Brand Perception Map</div>
+  <div class="row">
+    <div class="card" style="flex:1;">
+      <div class="card-title">Cheapies Collective vs Veet</div>
+      <div class="card-sub">Weighted collective · Full period</div>
+      <div style="margin-top:10px;">
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:11px;font-weight:600;color:var(--veet);">Veet · Premium</span><span class="trend up">Net +41.3%</span></div>
+          <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:58.8%;">58.8%</div><div class="sb-seg" style="background:#F5A623;width:23.7%;">23.7%</div><div class="sb-seg" style="background:#D64045;width:17.5%;">17.5%</div></div>
+        </div>
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:11px;font-weight:600;color:var(--cheap);">Cheapies Collective</span><span class="trend fl">Net +34.2%</span></div>
+          <div class="stacked-bar"><div class="sb-seg" style="background:#22A699;width:53.6%;">53.6%</div><div class="sb-seg" style="background:#F5A623;width:27.0%;">27%</div><div class="sb-seg" style="background:#D64045;width:19.4%;">19.4%</div></div>
+        </div>
+        <div style="background:#F8F5FF;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:600;color:var(--veet);margin-bottom:6px;">Veet leads by +7.1pp overall — but gap narrowing</div>
+          <div class="pbr"><div class="pbl" style="width:80px;">Positive gap</div><div class="pbo"><div class="pbi" style="width:52%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+5.2pp</div></div>
+          <div class="pbr"><div class="pbl" style="width:80px;">Negative gap</div><div class="pbo"><div class="pbi" style="width:19%;background:var(--neg);"></div></div><div class="pbp" style="color:var(--neg);">-1.9pp</div></div>
+        </div>
+        <div style="background:#FEF4F4;border-radius:8px;padding:10px;">
+          <div style="font-size:11px;font-weight:600;color:var(--neg);margin-bottom:4px;">Q1 2026: Gap has flipped</div>
+          <div style="font-size:10px;color:var(--txt2);">Cheapies Collective Net +40.2% vs Veet +38.6% in the most recent quarter. Cheapies are outperforming Veet on aggregate sentiment in Q1 2026.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1.5;">
+      <div class="card-title">Individual Brand Positive % vs Negative % · Full Period</div>
+      <div class="card-sub">Veet as reference benchmark · ⚠ small bases noted</div>
+      <div style="position:relative;width:100%;height:250px;">
+        <canvas id="brandBar">Brand positive vs negative comparison</canvas>
+      </div>
+    </div>
+
+    <div class="card" style="width:210px;flex-shrink:0;">
+      <div class="card-title">Q1 2026 Net % Rank</div>
+      <div class="card-sub">Most recent quarter</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--cosmo);font-weight:600;font-size:10px;">Cosmo Silky⚠</div><div class="pbo"><div class="pbi" style="width:72.2%;background:var(--cosmo);"></div></div><div class="pbp" style="color:var(--cosmo);">+72.2%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--elois);font-weight:600;font-size:10px;">Elois ⚠</div><div class="pbo"><div class="pbi" style="width:57.1%;background:var(--elois);"></div></div><div class="pbp" style="color:var(--elois);">+57.1%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--ikin);font-weight:600;font-size:10px;">Ikin</div><div class="pbo"><div class="pbi" style="width:50.0%;background:var(--ikin);"></div></div><div class="pbp" style="color:var(--ikin);">+50.0%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--veet);font-weight:600;font-size:10px;">Veet ★</div><div class="pbo"><div class="pbi" style="width:38.6%;background:var(--veet);"></div></div><div class="pbp" style="color:var(--veet);">+38.6%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--fem);font-weight:600;font-size:10px;">Fem</div><div class="pbo"><div class="pbi" style="width:32.3%;background:var(--fem);"></div></div><div class="pbp" style="color:var(--fem);">+32.3%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--vijohn);font-weight:600;font-size:10px;">Vi-John</div><div class="pbo"><div class="pbi" style="width:33.3%;background:var(--vijohn);"></div></div><div class="pbp" style="color:var(--vijohn);">+33.3%</div></div>
+        <div class="pbr"><div class="pbl" style="width:85px;color:var(--roots);font-weight:600;font-size:10px;">Pure Roots⚠⚠</div><div class="pbo"><div class="pbi" style="width:1%;background:var(--roots);"></div></div><div class="pbp" style="color:var(--roots);">0.0%</div></div>
+        <div style="font-size:10px;color:var(--neg);margin-top:6px;padding:8px;background:#FEF4F4;border-radius:6px;">3 cheapies beat Veet in Q1 2026 — all small base but directionally significant.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Brand Positioning & What Cheapies Are Doing Differently</div>
+  <div class="row">
+    <div class="card" style="flex:1.1;">
+      <div class="card-title">Top Keywords by Brand</div>
+      <div class="card-sub">Positive and negative themes per brand — full period</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <div style="padding:9px;background:var(--veet-lt);border-radius:8px;border-left:3px solid var(--veet);">
+          <div style="font-size:11px;font-weight:700;color:var(--veet);margin-bottom:4px;">Veet — Premium, campaign-led</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">smooth skin</span><span class="chip pos">derma tested</span><span class="chip pos">5-min removal</span><span class="chip pos">sensitive formula</span><span class="chip pos">salon replacement</span></div>
+          <div class="kw-chips"><span class="chip neg">expensive</span><span class="chip neg">burning sensation</span><span class="chip neg">dark patches</span><span class="chip neg">rash</span></div>
+        </div>
+        <div style="padding:9px;background:var(--vijohn-lt);border-radius:8px;border-left:3px solid var(--vijohn);">
+          <div style="font-size:11px;font-weight:700;color:var(--vijohn);margin-bottom:4px;">Vi-John — Pure utility, offline availability</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">very affordable</span><span class="chip pos">great value</span><span class="chip pos">widely available</span><span class="chip pos">budget friendly</span></div>
+          <div class="kw-chips"><span class="chip neg">strong smell</span><span class="chip neg">skin irritation</span><span class="chip neg">not for sensitive skin</span></div>
+        </div>
+        <div style="padding:9px;background:var(--fem-lt);border-radius:8px;border-left:3px solid var(--fem);">
+          <div style="font-size:11px;font-weight:700;color:var(--fem);margin-bottom:4px;">Fem — Dabur trust halo, passive loyalty</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">trusted brand</span><span class="chip pos">Dabur quality</span><span class="chip pos">gentle formula</span><span class="chip pos">widely available</span></div>
+          <div class="kw-chips"><span class="chip neg">not as effective</span><span class="chip neg">outdated formula</span><span class="chip neg">slow acting</span></div>
+        </div>
+        <div style="padding:9px;background:var(--ikin-lt);border-radius:8px;border-left:3px solid var(--ikin);">
+          <div style="font-size:11px;font-weight:700;color:var(--ikin);margin-bottom:4px;">Ikin (Astaberry) — Herbal/natural credentials</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">natural ingredients</span><span class="chip pos">no harsh chemicals</span><span class="chip pos">herbal formula</span><span class="chip pos">skin friendly</span></div>
+          <div class="kw-chips"><span class="chip neg">hard to find offline</span><span class="chip neg">inconsistent results</span></div>
+        </div>
+        <div style="padding:9px;background:var(--cosmo-lt);border-radius:8px;border-left:3px solid var(--cosmo);">
+          <div style="font-size:11px;font-weight:700;color:var(--cosmo);margin-bottom:4px;">Cosmo Silky — Price-only, zero aspiration</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">very cheap</span><span class="chip pos">basic but works</span><span class="chip pos">available locally</span></div>
+          <div class="kw-chips"><span class="chip neg">very strong smell</span><span class="chip neg">burns skin</span><span class="chip neg">poor quality</span></div>
+        </div>
+        <div style="padding:9px;background:var(--roots-lt);border-radius:8px;border-left:3px solid var(--roots);">
+          <div style="font-size:11px;font-weight:700;color:var(--roots);margin-bottom:4px;">Pure Roots — Ayurvedic niche, high negative risk</div>
+          <div class="kw-chips" style="margin-bottom:3px;"><span class="chip pos">herbal formula</span><span class="chip pos">ayurvedic</span><span class="chip pos">eco friendly</span></div>
+          <div class="kw-chips"><span class="chip neg">slow acting</span><span class="chip neg">not for thick hair</span><span class="chip neg">hard to find</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1.3;">
+      <div class="card-title">What Cheapies Are Doing Differently — 6 Findings</div>
+      <div class="card-sub">How cheapies compete with Veet without competing on quality</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--neg-lt);color:var(--neg);">!</div>
+          <div><div class="insight-title">Veet's "expensive" tag is cheapies' biggest weapon — without trying</div><div class="insight-body">Cheapies never mention price in negative reviews because expectations are correctly set at zero. For Veet, "expensive" is a top negative keyword. Cheapies win by never overpromising.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--ikin-lt);color:var(--ikin);">→</div>
+          <div><div class="insight-title">Ikin is the real sleeper threat — matching Veet's Net Sentiment at value price</div><div class="insight-body">Ikin posts Net +42.5% — marginally ahead of Veet — by owning "natural ingredients" and "no harsh chemicals." Same urban, skin-conscious consumer Veet targets, with zero campaign spend. Only weakness: offline distribution.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--fem-lt);color:var(--fem);">→</div>
+          <div><div class="insight-title">Fem is on a strong recovery arc — watch Q2 2026</div><div class="insight-body">Fem went from +4.8% net in Q2 2025 to +32.3% in Q1 2026 with no campaign activity. The Dabur brand halo is doing passive work as consumers return to pharmacy-trusted brands. Any campaign investment in Fem makes it an immediate challenger.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--cosmo-lt);color:var(--cosmo);">!</div>
+          <div><div class="insight-title">Cosmo Silky's +60% Net is a low-expectation anomaly — not quality</div><div class="insight-body">High sentiment driven by zero expectation-setting. "Very cheap, basic but works" is absence of disappointment, not endorsement. The 8.6% negative rate is artificially low — dissatisfied buyers at this price point don't leave reviews.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--neg-lt);color:var(--neg);">!</div>
+          <div><div class="insight-title">Pure Roots shows right positioning, wrong product</div><div class="insight-body">Ayurvedic/natural should work in India right now — it doesn't for Pure Roots. "Slow acting" and "not for thick hair" mean the product doesn't match the promise. Highest negative % (30%) of any brand. Positioning is ahead of the formula.</div></div>
+        </div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--pos-lt);color:var(--pos);">✓</div>
+          <div><div class="insight-title">Veet's only moat that cheapies cannot replicate — skin safety credibility</div><div class="insight-body">"Derma tested," "sensitive formula," "no burns" appear only in Veet's positive keywords. No cheapie brand claims this credibly. This is Veet's defensible territory — but the skin darkening concern is the single biggest threat to eroding it, and Ikin's herbal positioning is attacking the same ground organically.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>HRC Competitive Sentiment — India National · Q2 2025–Q1 2026 · n=1,135 · Veet (n=600) + Cheapies (n=535 weighted) · HRC format only · Internal Use</p>
+  <p>⚠ Cosmo Silky n=70, Elois n=55, Pure Roots n=50 — directional only · Age/Gender/Tier excluded · Net Sentiment = (Pos−Neg)/Total</p>
+</div>
+
+<script>
+const quarters=['Q2 2025','Q3 2025','Q4 2025','Q1 2026'];
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{
+    labels:quarters,
+    datasets:[
+      {label:'Veet',data:[40.0,40.0,41.3,38.6],borderColor:'#7C5CBF',backgroundColor:'rgba(124,92,191,0.08)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#7C5CBF',fill:false,tension:0.3},
+      {label:'Cheapies Coll.',data:[22.2,36.1,31.1,40.2],borderColor:'#E53935',backgroundColor:'rgba(229,57,53,0.06)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#E53935',fill:false,tension:0.3,borderDash:[5,3]},
+      {label:'Ikin (Astaberry)',data:[41.7,63.6,20.0,50.0],borderColor:'#2E7D32',backgroundColor:'transparent',borderWidth:1.5,pointRadius:4,pointBackgroundColor:'#2E7D32',fill:false,tension:0.3},
+      {label:'Fem',data:[4.8,20.0,15.6,32.3],borderColor:'#F57C00',backgroundColor:'transparent',borderWidth:1.5,pointRadius:4,pointBackgroundColor:'#F57C00',fill:false,tension:0.3},
+      {label:'Cosmo Silky',data:[30.0,63.2,55.6,72.2],borderColor:'#AD1457',backgroundColor:'transparent',borderWidth:1.5,pointRadius:4,pointBackgroundColor:'#AD1457',fill:false,tension:0.3,borderDash:[3,2]},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: +${ctx.raw.toFixed(1)}%`}}},
+    scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>'+'+v+'%',font:{size:10}},grid:{color:'#EEF1F7'}}}}
+});
+
+new Chart(document.getElementById('brandBar'),{
+  type:'bar',
+  data:{
+    labels:['Cosmo Silky ⚠','Elois ⚠','Pure Roots ⚠⚠','Ikin (Astaberry)','Veet ★','Vi-John','Fem'],
+    datasets:[
+      {label:'Positive %',data:[68.6,60.0,42.0,57.5,58.8,51.3,47.7],backgroundColor:['#AD1457','#00838F','#558B2F','#2E7D32','#7C5CBF','#E53935','#F57C00'],borderRadius:4},
+      {label:'Negative %',data:[8.6,14.5,30.0,15.0,17.5,20.7,24.6],backgroundColor:['rgba(173,20,87,0.25)','rgba(0,131,143,0.25)','rgba(85,139,47,0.25)','rgba(46,125,50,0.25)','rgba(124,92,191,0.25)','rgba(229,57,53,0.25)','rgba(245,124,0,0.25)'],borderRadius:4},
+    ]
+  },
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%`}}},
+    scales:{x:{max:80,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#EEF1F7'}},y:{ticks:{font:{size:10}},grid:{display:false}}}}
+});
+</script>
+</body>
+</html>
